@@ -4,23 +4,23 @@ import java.util.List;
 
 import ru.mirea.samsonova.cloudid.domain.models.Classification;
 import ru.mirea.samsonova.cloudid.domain.models.CloudType;
-import ru.mirea.samsonova.cloudid.domain.repository.CloudClassifierRepository;
-import ru.mirea.samsonova.cloudid.domain.repository.CloudRepository;
+import ru.mirea.samsonova.cloudid.domain.models.IdentificationResult;
 
-/** Определить облако по фото */
+/** Определить облако по фото: включает классификацию моделью и получение карточки рода */
 public class IdentifyCloudUseCase {
-    private CloudClassifierRepository cloudClassifierRepository;
-    private CloudRepository cloudRepository;
+    private final ClassifyCloudUseCase classifyCloudUseCase;
+    private final GetCloudDetailsUseCase getCloudDetailsUseCase;
 
-    public IdentifyCloudUseCase(CloudClassifierRepository cloudClassifierRepository,
-                                CloudRepository cloudRepository) {
-        this.cloudClassifierRepository = cloudClassifierRepository;
-        this.cloudRepository = cloudRepository;
+    public IdentifyCloudUseCase(ClassifyCloudUseCase classifyCloudUseCase,
+                                GetCloudDetailsUseCase getCloudDetailsUseCase) {
+        this.classifyCloudUseCase = classifyCloudUseCase;
+        this.getCloudDetailsUseCase = getCloudDetailsUseCase;
     }
 
-    public CloudType execute(float[] nhwc224) {
-        List<Classification> top = cloudClassifierRepository.classify(nhwc224);
+    public IdentificationResult execute(float[] nhwc224) {
+        List<Classification> top = classifyCloudUseCase.execute(nhwc224);
         String code = top.isEmpty() ? "Cu" : top.get(0).getCode();
-        return cloudRepository.getDetails(code);
+        CloudType details = getCloudDetailsUseCase.execute(code);
+        return new IdentificationResult(details, top);
     }
 }

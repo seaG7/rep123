@@ -1,6 +1,7 @@
 package ru.mirea.samsonova.Lesson9;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -14,6 +15,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        Log.d(MainActivity.class.getSimpleName(), "MainActivity created");
         EditText text = findViewById(R.id.editTextMovie);
         TextView textView = findViewById(R.id.textViewMovie);
         MainViewModel mainViewModel = new ViewModelProvider(this, new ViewModelFactory(this))

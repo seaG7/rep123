@@ -8,14 +8,18 @@ import androidx.lifecycle.ViewModelProvider;
 
 import ru.mirea.samsonova.cloudid.CloudIdApp;
 import ru.mirea.samsonova.cloudid.domain.ClassifyCloudUseCase;
+import ru.mirea.samsonova.cloudid.domain.ContinueAsGuestUseCase;
+import ru.mirea.samsonova.cloudid.domain.DeleteSightingUseCase;
 import ru.mirea.samsonova.cloudid.domain.GetCloudCatalogUseCase;
 import ru.mirea.samsonova.cloudid.domain.GetCloudDetailsUseCase;
 import ru.mirea.samsonova.cloudid.domain.GetMyAtlasUseCase;
 import ru.mirea.samsonova.cloudid.domain.GetProfileUseCase;
+import ru.mirea.samsonova.cloudid.domain.IdentifyCloudUseCase;
 import ru.mirea.samsonova.cloudid.domain.LoginUseCase;
 import ru.mirea.samsonova.cloudid.domain.LogoutUseCase;
 import ru.mirea.samsonova.cloudid.domain.RegisterUseCase;
 import ru.mirea.samsonova.cloudid.domain.SaveSightingUseCase;
+import ru.mirea.samsonova.cloudid.domain.SelectPhotoFromGalleryUseCase;
 
 /**
  * Собирает ViewModel и её use-case. Сама модель не видит Context и вёрстку.
@@ -31,12 +35,15 @@ public class CloudViewModelFactory implements ViewModelProvider.Factory {
                     new LoginUseCase(app.auth()),
                     new RegisterUseCase(app.auth()),
                     new GetProfileUseCase(app.auth()),
-                    app.auth()));
+                    new ContinueAsGuestUseCase(app.auth())));
         }
         if (modelClass == SkyViewModel.class) {
-            return modelClass.cast(new SkyViewModel(
+            IdentifyCloudUseCase identifyUseCase = new IdentifyCloudUseCase(
                     new ClassifyCloudUseCase(app.classifier()),
-                    new GetCloudDetailsUseCase(app.clouds())));
+                    new GetCloudDetailsUseCase(app.clouds()));
+            return modelClass.cast(new SkyViewModel(
+                    identifyUseCase,
+                    new SelectPhotoFromGalleryUseCase()));
         }
         if (modelClass == HomeViewModel.class) {
             return modelClass.cast(new HomeViewModel(
@@ -50,6 +57,7 @@ public class CloudViewModelFactory implements ViewModelProvider.Factory {
             return modelClass.cast(new DetailsViewModel(
                     new GetCloudDetailsUseCase(app.clouds()),
                     new SaveSightingUseCase(app.atlas(), app.auth()),
+                    new DeleteSightingUseCase(app.atlas(), app.auth()),
                     new GetProfileUseCase(app.auth())));
         }
         Log.e("CloudViewModelFactory", "Нет конструктора для " + modelClass.getName());

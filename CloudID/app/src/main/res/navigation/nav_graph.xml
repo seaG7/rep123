@@ -7,22 +7,46 @@
     <fragment
         android:id="@+id/skyFragment"
         android:name="ru.mirea.samsonova.cloudid.presentation.sky.SkyFragment"
-        android:label="Небо" />
+        android:label="@string/tab_sky">
+        <action
+            android:id="@+id/action_sky_to_details"
+            app:destination="@id/detailsFragment"
+            app:enterAnim="@anim/screen_in"
+            app:exitAnim="@anim/screen_out"
+            app:popEnterAnim="@anim/screen_in"
+            app:popExitAnim="@anim/screen_out" />
+    </fragment>
 
     <fragment
         android:id="@+id/catalogFragment"
         android:name="ru.mirea.samsonova.cloudid.presentation.catalog.CatalogFragment"
-        android:label="Каталог" />
+        android:label="@string/tab_catalog">
+        <action
+            android:id="@+id/action_catalog_to_details"
+            app:destination="@id/detailsFragment"
+            app:enterAnim="@anim/screen_in"
+            app:exitAnim="@anim/screen_out"
+            app:popEnterAnim="@anim/screen_in"
+            app:popExitAnim="@anim/screen_out" />
+    </fragment>
 
     <fragment
         android:id="@+id/atlasFragment"
         android:name="ru.mirea.samsonova.cloudid.presentation.atlas.AtlasFragment"
-        android:label="Атлас" />
+        android:label="@string/tab_atlas">
+        <action
+            android:id="@+id/action_atlas_to_details"
+            app:destination="@id/detailsFragment"
+            app:enterAnim="@anim/screen_in"
+            app:exitAnim="@anim/screen_out"
+            app:popEnterAnim="@anim/screen_in"
+            app:popExitAnim="@anim/screen_out" />
+    </fragment>
 
     <fragment
         android:id="@+id/profileFragment"
         android:name="ru.mirea.samsonova.cloudid.presentation.profile.ProfileFragment"
-        android:label="Профиль" />
+        android:label="@string/tab_profile" />
 
     <fragment
         android:id="@+id/detailsFragment"

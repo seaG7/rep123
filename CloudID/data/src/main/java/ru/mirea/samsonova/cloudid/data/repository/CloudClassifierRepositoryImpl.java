@@ -2,6 +2,7 @@ package ru.mirea.samsonova.cloudid.data.repository;
 
 import android.content.Context;
 import android.content.res.AssetFileDescriptor;
+import android.util.Log;
 
 import org.tensorflow.lite.Interpreter;
 
@@ -16,6 +17,7 @@ import ru.mirea.samsonova.cloudid.domain.models.Classification;
 import ru.mirea.samsonova.cloudid.domain.repository.CloudClassifierRepository;
 
 public class CloudClassifierRepositoryImpl implements CloudClassifierRepository {
+    private static final String TAG = "CloudClassifierRepo";
     private static final int SIZE = 224;
     private static final String[] CODES = {
             "Ac", "As", "Cb", "Cc", "Ci", "Cs", "Ct", "Cu", "Ns", "Sc", "St"
@@ -34,7 +36,7 @@ public class CloudClassifierRepositoryImpl implements CloudClassifierRepository 
     }
 
     @Override
-    public List<Classification> classify(float[] nhwc224) {
+    public synchronized List<Classification> classify(float[] nhwc224) {
         if (nhwc224 == null || nhwc224.length != SIZE * SIZE * 3) {
             return Collections.singletonList(new Classification("Cu", "Кучевые", 0.99f));
         }
@@ -52,6 +54,7 @@ public class CloudClassifierRepositoryImpl implements CloudClassifierRepository 
             interpreter().run(input, output);
             return top3(output[0]);
         } catch (Exception exception) {
+            Log.e(TAG, "TFLite inference failed", exception);
             return Collections.singletonList(new Classification("Cu", "Кучевые", 0.99f));
         }
     }
@@ -64,8 +67,8 @@ public class CloudClassifierRepositoryImpl implements CloudClassifierRepository 
     }
 
     private MappedByteBuffer loadModel() throws Exception {
-        AssetFileDescriptor descriptor = context.getAssets().openFd("ccsn_cloud_classification_model.tflite");
-        try (FileInputStream stream = new FileInputStream(descriptor.getFileDescriptor())) {
+        try (AssetFileDescriptor descriptor = context.getAssets().openFd("ccsn_cloud_classification_model.tflite");
+             FileInputStream stream = new FileInputStream(descriptor.getFileDescriptor())) {
             FileChannel channel = stream.getChannel();
             return channel.map(FileChannel.MapMode.READ_ONLY, descriptor.getStartOffset(), descriptor.getDeclaredLength());
         }

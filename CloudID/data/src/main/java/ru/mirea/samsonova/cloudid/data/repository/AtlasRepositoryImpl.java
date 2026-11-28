@@ -36,6 +36,11 @@ public class AtlasRepositoryImpl implements AtlasRepository {
         return result;
     }
 
+    @Override
+    public boolean deleteById(int id) {
+        return sightingDao.deleteById(id) > 0;
+    }
+
     public LiveData<List<Sighting>> observe() {
         return Transformations.map(sightingDao.observeAll(), entities -> {
             List<Sighting> result = new ArrayList<>();

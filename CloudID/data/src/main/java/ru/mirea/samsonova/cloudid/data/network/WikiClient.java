@@ -16,8 +16,8 @@ public final class WikiClient {
 
     public static WikiApi create() {
         OkHttpClient client = new OkHttpClient.Builder()
-                .connectTimeout(12, TimeUnit.SECONDS)
-                .readTimeout(12, TimeUnit.SECONDS)
+                .connectTimeout(6, TimeUnit.SECONDS)
+                .readTimeout(6, TimeUnit.SECONDS)
                 .addInterceptor(chain -> {
                     Request request = chain.request().newBuilder()
                             .header("User-Agent", AGENT)

@@ -1,9 +1,9 @@
 package ru.mirea.samsonova.cloudid.presentation.home;
 
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,16 +11,17 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
+import androidx.navigation.ui.NavigationUI;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import ru.mirea.samsonova.cloudid.R;
 
 public class HomeActivity extends AppCompatActivity {
-    private ImageButton navSky;
-    private ImageButton navCatalog;
-    private ImageButton navAtlas;
-    private ImageButton navProfile;
+    private BottomNavigationView bottomNav;
     private NavController navController;
     private boolean cardOpen;
 
@@ -29,48 +30,47 @@ public class HomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_home);
-        navSky = findViewById(R.id.nav_sky);
-        navCatalog = findViewById(R.id.nav_catalog);
-        navAtlas = findViewById(R.id.nav_atlas);
-        navProfile = findViewById(R.id.nav_profile);
+        bottomNav = findViewById(R.id.bottomNav);
 
         View container = findViewById(R.id.fragmentContainer);
-        View nav = findViewById(R.id.bottomNav);
+        // Отключаем встроенный bottom-inset padding у Material BottomNavigationView,
+        // т.к. отступ от системной панели уже задаётся через bottomMargin.
+        ViewCompat.setOnApplyWindowInsetsListener(bottomNav, (view, insets) -> {
+            view.setPadding(0, 0, 0, 0);
+            return insets;
+        });
         ViewCompat.setOnApplyWindowInsetsListener(container, (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             view.setPadding(0, cardOpen ? 0 : bars.top, 0, 0);
-            nav.setVisibility(cardOpen ? View.GONE : View.VISIBLE);
-            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) nav.getLayoutParams();
+            bottomNav.setVisibility(cardOpen ? View.GONE : View.VISIBLE);
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) bottomNav.getLayoutParams();
             params.bottomMargin = bars.bottom + dp(14);
-            nav.setLayoutParams(params);
+            bottomNav.setLayoutParams(params);
             return insets;
         });
 
         NavHostFragment host = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.fragmentContainer);
         navController = host.getNavController();
+        NavigationUI.setupWithNavController(bottomNav, navController);
+        bottomNav.setOnItemSelectedListener(this::onTabSelected);
         navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
             int id = destination.getId();
             cardOpen = id == R.id.detailsFragment;
             applyChrome();
-            if (id == R.id.skyFragment) {
-                paint(R.id.nav_sky);
-            } else if (id == R.id.catalogFragment) {
-                paint(R.id.nav_catalog);
-            } else if (id == R.id.atlasFragment) {
-                paint(R.id.nav_atlas);
-            } else if (id == R.id.profileFragment) {
-                paint(R.id.nav_profile);
+            MenuItem item = bottomNav.getMenu().findItem(id);
+            if (item != null) {
+                item.setChecked(true);
             }
         });
-
-        navSky.setOnClickListener(v -> openTab(R.id.skyFragment));
-        navCatalog.setOnClickListener(v -> openTab(R.id.catalogFragment));
-        navAtlas.setOnClickListener(v -> openTab(R.id.atlasFragment));
-        navProfile.setOnClickListener(v -> openTab(R.id.profileFragment));
     }
 
-    private void openTab(int destination) {
+    private boolean onTabSelected(MenuItem item) {
+        int destination = item.getItemId();
+        NavDestination current = navController.getCurrentDestination();
+        if (current != null && current.getId() == destination) {
+            return true;
+        }
         NavOptions options = new NavOptions.Builder()
                 .setLaunchSingleTop(true)
                 .setRestoreState(true)
@@ -81,19 +81,12 @@ public class HomeActivity extends AppCompatActivity {
                 .setPopExitAnim(R.anim.screen_out)
                 .build();
         navController.navigate(destination, null, options);
-    }
-
-    private void paint(int selected) {
-        navSky.setSelected(selected == R.id.nav_sky);
-        navCatalog.setSelected(selected == R.id.nav_catalog);
-        navAtlas.setSelected(selected == R.id.nav_atlas);
-        navProfile.setSelected(selected == R.id.nav_profile);
+        return true;
     }
 
     private void applyChrome() {
         View container = findViewById(R.id.fragmentContainer);
-        View nav = findViewById(R.id.bottomNav);
-        nav.setVisibility(cardOpen ? View.GONE : View.VISIBLE);
+        bottomNav.setVisibility(cardOpen ? View.GONE : View.VISIBLE);
         if (cardOpen) {
             container.setPadding(0, 0, 0, 0);
         } else {

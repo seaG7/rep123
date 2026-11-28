@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.button.MaterialButton;
 
 import ru.mirea.samsonova.cloudid.R;
 import ru.mirea.samsonova.cloudid.presentation.ScreenRise;
@@ -53,24 +54,18 @@ public class ProfileFragment extends Fragment {
         ScreenRise.play(view);
     }
 
-    @Override
-    public void onHiddenChanged(boolean hidden) {
-        super.onHiddenChanged(hidden);
-        if (!hidden && getView() != null) {
-            ScreenRise.play(getView());
-        }
-    }
-
     private void bind(View view, HomeViewModel.ProfileState profile) {
         TextView avatar = view.findViewById(R.id.textAvatar);
         TextView name = view.findViewById(R.id.textName);
         TextView email = view.findViewById(R.id.textEmail);
         TextView textCount = view.findViewById(R.id.textCount);
         LinearLayout genusList = view.findViewById(R.id.genusList);
+        MaterialButton buttonLogout = view.findViewById(R.id.buttonLogout);
         avatar.setText(profile.avatar);
         name.setText(profile.name);
         email.setText(profile.email);
         textCount.setText(profile.summary);
+        buttonLogout.setText(profile.guest ? "Войти в аккаунт" : "Выйти");
         genusList.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(view.getContext());
         for (HomeViewModel.GenusCount genus : profile.genera) {
@@ -79,7 +74,12 @@ public class ProfileFragment extends Fragment {
             ((TextView) row.findViewById(R.id.textGenusCount)).setText(String.valueOf(genus.count));
             ImageView image = row.findViewById(R.id.imageGenus);
             if (genus.image != null && !genus.image.isEmpty()) {
-                Glide.with(image).load(genus.image).centerCrop().into(image);
+                Glide.with(image)
+                        .load(genus.image)
+                        .placeholder(R.drawable.bg_stat)
+                        .error(R.drawable.art_sky)
+                        .centerCrop()
+                        .into(image);
             }
             genusList.addView(row);
         }

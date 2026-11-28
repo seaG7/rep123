@@ -10,13 +10,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import ru.mirea.samsonova.cloudid.R;
 import ru.mirea.samsonova.cloudid.domain.models.CloudType;
-import androidx.navigation.Navigation;
-
 import ru.mirea.samsonova.cloudid.presentation.ScreenRise;
 import ru.mirea.samsonova.cloudid.presentation.vm.CloudViewModelFactory;
 import ru.mirea.samsonova.cloudid.presentation.vm.HomeViewModel;
@@ -50,17 +49,9 @@ public class CatalogFragment extends Fragment {
         ScreenRise.play(view);
     }
 
-    @Override
-    public void onHiddenChanged(boolean hidden) {
-        super.onHiddenChanged(hidden);
-        if (!hidden && getView() != null) {
-            ScreenRise.play(getView());
-        }
-    }
-
     private void open(CloudType type) {
         Bundle args = new Bundle();
         args.putString("code", type.getCode());
-        Navigation.findNavController(requireView()).navigate(R.id.detailsFragment, args);
+        Navigation.findNavController(requireView()).navigate(R.id.action_catalog_to_details, args);
     }
 }

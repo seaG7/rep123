@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/skyFragment"
+        android:icon="@drawable/ic_nav_sky"
+        android:title="@string/tab_sky" />
+    <item
+        android:id="@+id/catalogFragment"
+        android:icon="@drawable/ic_nav_catalog"
+        android:title="@string/tab_catalog" />
+    <item
+        android:id="@+id/atlasFragment"
+        android:icon="@drawable/ic_nav_atlas"
+        android:title="@string/tab_atlas" />
+    <item
+        android:id="@+id/profileFragment"
+        android:icon="@drawable/ic_nav_profile"
+        android:title="@string/tab_profile" />
+</menu>

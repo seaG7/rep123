@@ -10,16 +10,17 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import ru.mirea.samsonova.cloudid.R;
 import ru.mirea.samsonova.cloudid.domain.models.Sighting;
-import androidx.navigation.Navigation;
-
 import ru.mirea.samsonova.cloudid.presentation.ScreenRise;
 import ru.mirea.samsonova.cloudid.presentation.vm.CloudViewModelFactory;
 import ru.mirea.samsonova.cloudid.presentation.vm.HomeViewModel;
@@ -52,10 +53,10 @@ public class AtlasFragment extends Fragment {
             if (showEmpty) {
                 textEmpty.setText(library.atlasEmpty);
             }
-            java.util.List<Sighting> sightings = new ArrayList<>();
-            java.util.Map<String, String> images = new HashMap<>();
+            List<Sighting> sightings = new ArrayList<>();
+            Map<String, String> images = new HashMap<>();
             for (HomeViewModel.AtlasRow row : library.atlas) {
-                sightings.add(new Sighting(0, row.code, row.name, row.note, "", row.photoUri));
+                sightings.add(new Sighting(row.id, row.code, row.name, row.note, "", row.photoUri));
                 images.put(row.code, row.image);
             }
             adapter.setItems(sightings, images);
@@ -63,18 +64,12 @@ public class AtlasFragment extends Fragment {
         ScreenRise.play(view);
     }
 
-    @Override
-    public void onHiddenChanged(boolean hidden) {
-        super.onHiddenChanged(hidden);
-        if (!hidden && getView() != null) {
-            ScreenRise.play(getView());
-        }
-    }
-
     private void open(Sighting sighting) {
         Bundle args = new Bundle();
         args.putString("code", sighting.getCloudCode());
         args.putString("photo", sighting.getPhotoUri());
-        Navigation.findNavController(requireView()).navigate(R.id.detailsFragment, args);
+        args.putInt("sightingId", sighting.getId());
+        args.putString("note", sighting.getNote());
+        Navigation.findNavController(requireView()).navigate(R.id.action_atlas_to_details, args);
     }
 }

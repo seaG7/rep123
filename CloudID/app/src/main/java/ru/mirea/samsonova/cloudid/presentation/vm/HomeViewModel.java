@@ -24,18 +24,20 @@ import ru.mirea.samsonova.cloudid.domain.models.Sighting;
 import ru.mirea.samsonova.cloudid.domain.models.User;
 
 /**
- * Каталог приходит из замоканного JSON, наблюдения — из Room.
+ * Каталог загружается из Wikipedia REST API (с локальным резервом JSON), наблюдения — из Room.
  * MediatorLiveData собирает оба источника в один снимок для каталога, атласа и профиля.
  */
 public class HomeViewModel extends ViewModel {
     public static class AtlasRow {
+        public final int id;
         public final String code;
         public final String name;
         public final String note;
         public final String image;
         public final String photoUri;
 
-        public AtlasRow(String code, String name, String note, String image, String photoUri) {
+        public AtlasRow(int id, String code, String name, String note, String image, String photoUri) {
+            this.id = id;
             this.code = code;
             this.name = name;
             this.note = note;
@@ -118,6 +120,10 @@ public class HomeViewModel extends ViewModel {
             types = value == null ? new ArrayList<>() : value;
             emit();
         });
+        List<CloudType> initial = catalogUseCase.executeLocal();
+        if (initial != null && !initial.isEmpty()) {
+            catalog.setValue(initial);
+        }
         executor.execute(() -> {
             CatalogLoad loaded = catalogUseCase.execute();
             catalogWarning = loaded.getWarning();
@@ -161,8 +167,8 @@ public class HomeViewModel extends ViewModel {
             String photo = sighting.getPhotoUri() == null ? "" : sighting.getPhotoUri();
             String image = photo.isEmpty() ? images.get(sighting.getCloudCode()) : photo;
             String note = sighting.getNote() == null ? "" : sighting.getNote().trim();
-            rows.add(new AtlasRow(sighting.getCloudCode(), sighting.getCloudName(), note,
-                    image == null ? "" : image, photo));
+            rows.add(new AtlasRow(sighting.getId(), sighting.getCloudCode(), sighting.getCloudName(),
+                    note, image == null ? "" : image, photo));
         }
         return rows;
     }

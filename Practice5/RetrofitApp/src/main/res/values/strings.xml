@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Задачи</string>
+    <string name="title">Список задач</string>
+    <string name="lead">JSONPlaceholder, картинки через Picasso</string>
+    <string name="load_failed">Список не загрузился</string>
+    <string name="update_failed">Не удалось обновить задачу</string>
+    <string name="mode_crop">Обрезка: centerCrop</string>
+    <string name="mode_inside">Обрезка: centerInside</string>
+    <string name="size_small">Размер: 96 px</string>
+    <string name="size_medium">Размер: 160 px</string>
+    <string name="size_large">Размер: 240 px</string>
+</resources>

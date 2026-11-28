@@ -36,6 +36,9 @@ import ru.mirea.samsonova.cloudid.presentation.vm.CloudViewModelFactory;
  * углы остаются скруглёнными, небо над ней не уходит.
  */
 public class AuthActivity extends AppCompatActivity {
+    private static final String STATE_SHEET_OPEN = "sheet_open";
+    private static final String STATE_REGISTER_MODE = "register_mode";
+
     private View root;
     private View imageSky;
     private View intro;
@@ -49,6 +52,8 @@ public class AuthActivity extends AppCompatActivity {
     private TextInputEditText editPassword;
     private TextInputEditText editEmailRegister;
     private TextInputEditText editPasswordRegister;
+    private android.animation.ObjectAnimator skyAnimX;
+    private android.animation.ObjectAnimator skyAnimY;
     private boolean sheetOpen;
     private boolean registerMode;
     private boolean dragging;
@@ -81,16 +86,27 @@ public class AuthActivity extends AppCompatActivity {
         editEmailRegister = findViewById(R.id.editEmailRegister);
         editPasswordRegister = findViewById(R.id.editPasswordRegister);
 
+        if (savedInstanceState != null) {
+            sheetOpen = savedInstanceState.getBoolean(STATE_SHEET_OPEN, false);
+            registerMode = savedInstanceState.getBoolean(STATE_REGISTER_MODE, false);
+        }
         sheet.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         sheet.setClipToOutline(true);
         driftSky();
-        placeSheetOffscreen();
+        if (sheetOpen) {
+            pageLogin.setVisibility(registerMode ? View.GONE : View.VISIBLE);
+            pageRegister.setVisibility(registerMode ? View.VISIBLE : View.GONE);
+            intro.setAlpha(0f);
+            root.post(() -> resizeSheet(true));
+        } else {
+            placeSheetOffscreen();
+            intro.setAlpha(0f);
+            intro.setTranslationY(dp(18));
+            intro.animate().alpha(1f).translationY(0f).setStartDelay(40).setDuration(560).setInterpolator(ease()).start();
+        }
         listenInsets();
         listenSwipe();
         listenSheetDrag();
-        intro.setAlpha(0f);
-        intro.setTranslationY(dp(18));
-        intro.animate().alpha(1f).translationY(0f).setStartDelay(40).setDuration(560).setInterpolator(ease()).start();
 
         findViewById(R.id.buttonNext).setOnClickListener(v -> openSheet());
         findViewById(R.id.buttonLogin).setOnClickListener(v ->
@@ -123,22 +139,40 @@ public class AuthActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_SHEET_OPEN, sheetOpen);
+        outState.putBoolean(STATE_REGISTER_MODE, registerMode);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (skyAnimX != null) {
+            skyAnimX.cancel();
+        }
+        if (skyAnimY != null) {
+            skyAnimY.cancel();
+        }
+        super.onDestroy();
+    }
+
     private void driftSky() {
         imageSky.setScaleX(1.12f);
         imageSky.setScaleY(1.12f);
         imageSky.animate().cancel();
-        android.animation.ObjectAnimator x = android.animation.ObjectAnimator.ofFloat(imageSky, View.TRANSLATION_X, 0f, -56f);
-        android.animation.ObjectAnimator y = android.animation.ObjectAnimator.ofFloat(imageSky, View.TRANSLATION_Y, 0f, -32f);
-        x.setDuration(16000);
-        y.setDuration(21000);
-        x.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-        y.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-        x.setRepeatMode(android.animation.ValueAnimator.REVERSE);
-        y.setRepeatMode(android.animation.ValueAnimator.REVERSE);
-        x.setInterpolator(new LinearInterpolator());
-        y.setInterpolator(new LinearInterpolator());
-        x.start();
-        y.start();
+        skyAnimX = android.animation.ObjectAnimator.ofFloat(imageSky, View.TRANSLATION_X, 0f, -56f);
+        skyAnimY = android.animation.ObjectAnimator.ofFloat(imageSky, View.TRANSLATION_Y, 0f, -32f);
+        skyAnimX.setDuration(16000);
+        skyAnimY.setDuration(21000);
+        skyAnimX.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        skyAnimY.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        skyAnimX.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        skyAnimY.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        skyAnimX.setInterpolator(new LinearInterpolator());
+        skyAnimY.setInterpolator(new LinearInterpolator());
+        skyAnimX.start();
+        skyAnimY.start();
     }
 
     private void placeSheetOffscreen() {

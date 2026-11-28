@@ -49,7 +49,12 @@ public class CloudCardAdapter extends RecyclerView.Adapter<CloudCardAdapter.Hold
         CloudType type = items.get(position);
         holder.name.setText(type.getName());
         holder.latin.setText(type.getLatin());
-        Glide.with(holder.image).load(type.getImageUrl()).centerCrop().into(holder.image);
+        Glide.with(holder.image)
+                .load(type.getImageUrl())
+                .placeholder(R.drawable.bg_stat)
+                .error(R.drawable.art_sky)
+                .centerCrop()
+                .into(holder.image);
         holder.itemView.setOnClickListener(v -> click.onClick(type));
     }
 

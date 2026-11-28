@@ -8,6 +8,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import retrofit2.Response;
 import ru.mirea.samsonova.cloudid.data.network.NetworkApi;
@@ -37,7 +40,7 @@ public class CloudRepositoryImpl implements CloudRepository {
     private final NetworkApi networkApi;
     private final WikiApi wikiApi;
     private List<CloudType> cache;
-    private String warning = "";
+    private volatile String warning = "";
 
     public CloudRepositoryImpl(NetworkApi networkApi) {
         this(networkApi, WikiClient.create());
@@ -49,26 +52,48 @@ public class CloudRepositoryImpl implements CloudRepository {
     }
 
     @Override
+    public List<CloudType> getLocalCatalog() {
+        List<CloudType> ready = readCache();
+        return ready != null ? ready : readLocalCatalog();
+    }
+
+    @Override
     public List<CloudType> getCatalog() {
         List<CloudType> ready = readCache();
         if (ready != null) {
             return ready;
         }
-        List<CloudType> stubs = readStub();
-        List<CloudType> merged = new ArrayList<>();
-        int failed = 0;
-        for (CloudType stub : stubs) {
-            CloudType remote = loadOne(stub);
-            if (remote == null) {
-                failed++;
-                merged.add(stub);
-            } else {
-                merged.add(remote);
-            }
-        }
-        if (stubs.isEmpty()) {
+        List<CloudType> local = readLocalCatalog();
+        if (local.isEmpty()) {
             warning = "Каталог пуст.";
-        } else if (failed == stubs.size()) {
+            return local;
+        }
+        List<CloudType> merged = new ArrayList<>(local.size());
+        int failed = 0;
+        ExecutorService pool = Executors.newFixedThreadPool(4);
+        try {
+            List<Future<CloudType>> futures = new ArrayList<>(local.size());
+            for (CloudType item : local) {
+                futures.add(pool.submit(() -> loadOne(item)));
+            }
+            for (int i = 0; i < local.size(); i++) {
+                CloudType fallback = local.get(i);
+                CloudType remote = null;
+                try {
+                    remote = futures.get(i).get();
+                } catch (Exception ignored) {
+                }
+                if (remote == null) {
+                    failed++;
+                    merged.add(fallback);
+                } else {
+                    merged.add(remote);
+                }
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        if (failed == local.size()) {
             warning = "Сеть не ответила. Показан сохранённый каталог.";
         } else if (failed > 0) {
             warning = "Не все карточки пришли из Wikipedia. Остальные взяты из сохранённого каталога.";
@@ -90,7 +115,7 @@ public class CloudRepositoryImpl implements CloudRepository {
     public CloudType getDetails(String code) {
         List<CloudType> source = readCache();
         if (source == null) {
-            source = readStub();
+            source = readLocalCatalog();
         }
         for (CloudType type : source) {
             if (type.getCode().equals(code)) {
@@ -104,8 +129,8 @@ public class CloudRepositoryImpl implements CloudRepository {
         return cache;
     }
 
-    private CloudType loadOne(CloudType stub) {
-        String title = WIKI_TITLES.get(stub.getCode());
+    private CloudType loadOne(CloudType fallback) {
+        String title = WIKI_TITLES.get(fallback.getCode());
         if (title == null) {
             return null;
         }
@@ -116,20 +141,20 @@ public class CloudRepositoryImpl implements CloudRepository {
             }
             WikiSummary summary = response.body();
             String extract = summary.extract == null || summary.extract.trim().isEmpty()
-                    ? stub.getExtract()
+                    ? fallback.getExtract()
                     : summary.extract.trim();
-            String image = stub.getImageUrl();
+            String image = fallback.getImageUrl();
             if (summary.thumbnail != null && summary.thumbnail.source != null
                     && !summary.thumbnail.source.isEmpty()) {
                 image = summary.thumbnail.source;
             }
-            return new CloudType(stub.getCode(), stub.getName(), stub.getLatin(), image, extract);
+            return new CloudType(fallback.getCode(), fallback.getName(), fallback.getLatin(), image, extract);
         } catch (IOException exception) {
             return null;
         }
     }
 
-    private List<CloudType> readStub() {
+    private List<CloudType> readLocalCatalog() {
         List<CloudType> catalog = new ArrayList<>();
         try {
             JSONArray array = new JSONArray(networkApi.getCatalogJson());

@@ -102,4 +102,16 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">20dp</item>
     </style>
+
+    <style name="Widget.CloudID.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:width">48dp</item>
+        <item name="android:height">36dp</item>
+        <item name="android:color">@color/soft</item>
+        <item name="shapeAppearance">@style/Shape.CloudID.NavIndicator</item>
+    </style>
+
+    <style name="Shape.CloudID.NavIndicator" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
+    </style>
 </resources>

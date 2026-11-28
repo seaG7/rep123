@@ -60,7 +60,12 @@ public class SightingRowAdapter extends RecyclerView.Adapter<SightingRowAdapter.
         holder.meta.setVisibility(note.isEmpty() ? View.GONE : View.VISIBLE);
         String photo = sighting.getPhotoUri();
         Object source = photo != null && !photo.isEmpty() ? photo : images.get(sighting.getCloudCode());
-        Glide.with(holder.image).load(source).centerCrop().into(holder.image);
+        Glide.with(holder.image)
+                .load(source)
+                .placeholder(R.drawable.bg_stat)
+                .error(R.drawable.art_sky)
+                .centerCrop()
+                .into(holder.image);
         holder.itemView.setOnClickListener(v -> click.onClick(sighting));
     }
 

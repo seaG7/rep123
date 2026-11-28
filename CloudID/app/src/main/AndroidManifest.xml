@@ -25,9 +25,6 @@
         <activity
             android:name=".presentation.home.HomeActivity"
             android:exported="false" />
-        <activity
-            android:name=".presentation.details.DetailsActivity"
-            android:exported="false" />
     </application>
 
 </manifest>

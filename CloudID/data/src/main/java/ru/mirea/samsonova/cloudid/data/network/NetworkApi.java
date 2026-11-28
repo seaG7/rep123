@@ -1,9 +1,9 @@
 package ru.mirea.samsonova.cloudid.data.network;
 
 /**
- * Замоканный JSON карточек родов. Форма ответа близка к Wikipedia REST summary:
- * title, extract, thumbnail. Картинки — те же кадры Wikimedia, что в прототипе,
- * лежат в assets и не сжимаются до превью 330 px. Позже тело заменяется на HTTP.
+ * Локальный JSON-каталог 11 родов ВМО и инверсионного следа.
+ * Используется для мгновенного отображения списка и как резервный источник,
+ * если Wikipedia REST API недоступен.
  */
 public class NetworkApi {
     public String getCatalogJson() {

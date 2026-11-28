@@ -10,10 +10,11 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import ru.mirea.samsonova.cloudid.domain.ClassifyCloudUseCase;
-import ru.mirea.samsonova.cloudid.domain.GetCloudDetailsUseCase;
+import ru.mirea.samsonova.cloudid.domain.IdentifyCloudUseCase;
+import ru.mirea.samsonova.cloudid.domain.SelectPhotoFromGalleryUseCase;
 import ru.mirea.samsonova.cloudid.domain.models.Classification;
 import ru.mirea.samsonova.cloudid.domain.models.CloudType;
+import ru.mirea.samsonova.cloudid.domain.models.IdentificationResult;
 
 public class SkyViewModel extends ViewModel {
     public static class Result {
@@ -41,16 +42,17 @@ public class SkyViewModel extends ViewModel {
         }
     }
 
-    private final ClassifyCloudUseCase classifyUseCase;
-    private final GetCloudDetailsUseCase detailsUseCase;
+    private final IdentifyCloudUseCase identifyCloudUseCase;
+    private final SelectPhotoFromGalleryUseCase selectPhotoUseCase;
     private final MutableLiveData<Result> result = new MutableLiveData<>(Result.idle());
     private final MutableLiveData<String> photoUri = new MutableLiveData<>("");
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private volatile boolean cleared;
 
-    public SkyViewModel(ClassifyCloudUseCase classifyUseCase, GetCloudDetailsUseCase detailsUseCase) {
-        this.classifyUseCase = classifyUseCase;
-        this.detailsUseCase = detailsUseCase;
+    public SkyViewModel(IdentifyCloudUseCase identifyCloudUseCase,
+                        SelectPhotoFromGalleryUseCase selectPhotoUseCase) {
+        this.identifyCloudUseCase = identifyCloudUseCase;
+        this.selectPhotoUseCase = selectPhotoUseCase;
         Log.d(tag(), "created");
     }
 
@@ -63,7 +65,7 @@ public class SkyViewModel extends ViewModel {
     }
 
     public void rememberPhoto(String uri) {
-        photoUri.setValue(uri == null ? "" : uri);
+        photoUri.setValue(selectPhotoUseCase.execute(uri));
     }
 
     public void classify(float[] pixels) {
@@ -78,9 +80,10 @@ public class SkyViewModel extends ViewModel {
                 current == null ? "" : current.score,
                 current == null ? "" : current.rest));
         executor.execute(() -> {
-            List<Classification> top = classifyUseCase.execute(pixels);
+            IdentificationResult identified = identifyCloudUseCase.execute(pixels);
+            List<Classification> top = identified.getTopMatches();
+            CloudType type = identified.getCloudType();
             String code = top.isEmpty() ? "Cu" : top.get(0).getCode();
-            CloudType type = detailsUseCase.execute(code);
             if (cleared) {
                 return;
             }

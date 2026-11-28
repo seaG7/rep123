@@ -8,4 +8,6 @@ public interface AtlasRepository {
     boolean save(Sighting sighting);
 
     List<Sighting> getAll();
+
+    boolean deleteById(int id);
 }

@@ -17,4 +17,7 @@ public interface SightingDao {
 
     @Insert
     void insert(SightingEntity entity);
+
+    @Query("DELETE FROM sightings WHERE id = :id")
+    int deleteById(int id);
 }

@@ -6,11 +6,11 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import ru.mirea.samsonova.cloudid.domain.ContinueAsGuestUseCase;
 import ru.mirea.samsonova.cloudid.domain.GetProfileUseCase;
 import ru.mirea.samsonova.cloudid.domain.LoginUseCase;
 import ru.mirea.samsonova.cloudid.domain.RegisterUseCase;
 import ru.mirea.samsonova.cloudid.domain.repository.AuthCallback;
-import ru.mirea.samsonova.cloudid.domain.repository.AuthRepository;
 
 public class AuthViewModel extends ViewModel {
     public static class Form {
@@ -27,16 +27,16 @@ public class AuthViewModel extends ViewModel {
 
     private final LoginUseCase loginUseCase;
     private final RegisterUseCase registerUseCase;
-    private final AuthRepository authRepository;
+    private final ContinueAsGuestUseCase continueAsGuestUseCase;
     private final MutableLiveData<Form> form = new MutableLiveData<>(new Form(false, false, null));
     private final MutableLiveData<UiEvent<Boolean>> openHome = new MutableLiveData<>();
     private final boolean signedIn;
 
     public AuthViewModel(LoginUseCase loginUseCase, RegisterUseCase registerUseCase,
-                         GetProfileUseCase profileUseCase, AuthRepository authRepository) {
+                         GetProfileUseCase profileUseCase, ContinueAsGuestUseCase continueAsGuestUseCase) {
         this.loginUseCase = loginUseCase;
         this.registerUseCase = registerUseCase;
-        this.authRepository = authRepository;
+        this.continueAsGuestUseCase = continueAsGuestUseCase;
         this.signedIn = !profileUseCase.execute().isGuest();
         Log.d(tag(), "created");
     }
@@ -64,7 +64,7 @@ public class AuthViewModel extends ViewModel {
     }
 
     public void continueAsGuest() {
-        authRepository.continueAsGuest();
+        continueAsGuestUseCase.execute();
         openHome.setValue(new UiEvent<>(true));
     }
 
