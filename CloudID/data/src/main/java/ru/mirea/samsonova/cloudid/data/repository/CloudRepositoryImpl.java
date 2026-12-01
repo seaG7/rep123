@@ -1,5 +1,7 @@
 package ru.mirea.samsonova.cloudid.data.repository;
 
+import android.util.Log;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -21,6 +23,7 @@ import ru.mirea.samsonova.cloudid.domain.models.CloudType;
 import ru.mirea.samsonova.cloudid.domain.repository.CloudRepository;
 
 public class CloudRepositoryImpl implements CloudRepository {
+    private static final String TAG = "CloudRepository";
     private static final Map<String, String> WIKI_TITLES = new LinkedHashMap<>();
 
     static {
@@ -100,8 +103,10 @@ public class CloudRepositoryImpl implements CloudRepository {
         } else {
             warning = "";
         }
-        synchronized (this) {
-            cache = merged;
+        if (failed < local.size()) {
+            synchronized (this) {
+                cache = merged;
+            }
         }
         return merged;
     }
@@ -137,6 +142,7 @@ public class CloudRepositoryImpl implements CloudRepository {
         try {
             Response<WikiSummary> response = wikiApi.summary(title).execute();
             if (!response.isSuccessful() || response.body() == null) {
+                Log.w(TAG, "Wiki HTTP " + response.code() + " for " + title);
                 return null;
             }
             WikiSummary summary = response.body();
@@ -150,6 +156,7 @@ public class CloudRepositoryImpl implements CloudRepository {
             }
             return new CloudType(fallback.getCode(), fallback.getName(), fallback.getLatin(), image, extract);
         } catch (IOException exception) {
+            Log.w(TAG, "Wiki request failed for " + title + ": " + exception.getMessage());
             return null;
         }
     }
